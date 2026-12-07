@@ -1,0 +1,32 @@
+# Node & Build
+node_modules/
+dist/
+build/
+out/
+.vite/
+.turbo/
+coverage/
+*.tsbuildinfo
+
+# Local Runtime Data & Databases
+data/
+*.db
+*.sqlite
+*.log
+npm-debug.log*
+
+# Environment Secrets (keep .env.example)
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Unselected assets
+Unselected files/
