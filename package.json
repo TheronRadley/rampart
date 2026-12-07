@@ -1,0 +1,31 @@
+{
+  "name": "rampart",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A security-first, open-source password manager featuring end-to-end encrypted vaults, intelligent password health monitoring, breach detection, and advanced digital security.",
+  "license": "AGPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/TheronRadley/rampart.git"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build": "npm run build -w @rampart/shared && npm run build -w @rampart/crypto && npm run build -w @rampart/api && npm run build -w @rampart/web",
+    "typecheck": "npm run typecheck -ws --if-present",
+    "test": "npm run test -ws --if-present",
+    "lint": "npm run typecheck",
+    "dev:api": "npm run dev -w @rampart/api",
+    "dev:web": "npm run dev -w @rampart/web"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.0",
+    "typescript": "^5.7.3",
+    "vitest": "^5.1.2"
+  }
+}

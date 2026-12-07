@@ -1,0 +1,55 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: rampart-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: rampart
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-rampart_local_dev_password}
+      POSTGRES_DB: rampart
+    volumes:
+      - rampart_pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rampart -d rampart"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    container_name: rampart-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 3001
+      DATABASE_URL: postgresql://rampart:${POSTGRES_PASSWORD:-rampart_local_dev_password}@postgres:5432/rampart
+      SERVER_MFA_SECRET: ${SERVER_MFA_SECRET:?Set SERVER_MFA_SECRET in .env}
+      IP_HASH_PEPPER: ${IP_HASH_PEPPER:?Set IP_HASH_PEPPER in .env}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      STRICT_FRAME_DENY: "true"
+    ports:
+      - "3001:3001"
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+    container_name: rampart-web
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      API_PROXY_TARGET: http://api:3001
+    ports:
+      - "4173:4173"
+
+volumes:
+  rampart_pgdata:

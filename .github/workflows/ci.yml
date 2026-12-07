@@ -1,0 +1,43 @@
+name: Rampart Security & Quality CI
+
+on:
+  push:
+    branches: [main, "arena/**"]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Typecheck, Cryptographic Vectors, E2E Security Suite & Production Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Check repository for accidentally committed .env or private keys
+        run: |
+          if git ls-files | grep -E '(^\.env$|\.pem$|\.key$|id_rsa|id_ed25519)'; then
+            echo "ERROR: Potential secret or private key tracked in git!"
+            exit 1
+          fi
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Build workspaces & strict TypeScript verification
+        run: npm run build && npm run typecheck
+
+      - name: Run cryptographic, API E2E security, and frontend tests
+        run: npm test
+
+      - name: Run npm dependency vulnerability audit (high/critical)
+        run: npm audit --audit-level=high
